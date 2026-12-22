@@ -1,7 +1,7 @@
 // [角色 ID, 中文问题, 中文回答, English question, English answer]
 const qa = [
-['columbina','轨道满了再入轨会怎样？','轨道最多容纳 3 张牌。再有牌进入时，丢弃最左侧的牌。回合结束时，每张仍在轨道中的牌提供 1 层潮汐。','What happens when Orbit is full?','Orbit holds three cards. An extra card discards the leftmost one. At the end of your turn, gain 1 Tide per card still in Orbit.'],
-['columbina','在轨和入轨分别什么时候触发？','以指定耗能打出牌时触发入轨。带有在轨效果的牌若在回合开始时仍位于轨道，会再次触发入轨效果。','When do Orbit effects trigger?','Play the card at the specified cost to enter Orbit. Cards with the start-of-turn Orbit trigger repeat their entry effect if still in Orbit.'],
+['columbina','轨道满了再入轨会怎样？','轨道最多容纳 3 张牌。第 4 张牌进入时，通常会丢弃最左侧的牌。如果持有脆弱树脂，最早入轨的牌会回到手牌，本回合耗能变为 0。','What happens when Orbit is full?','Orbit holds three cards. A fourth normally discards the leftmost card. With Fragile Resin, the oldest card returns to your Hand and costs 0 this turn.'],
+['columbina','入轨和在轨分别什么时候触发？','按指定耗能打出牌时触发入轨。你的回合结束时，仍在轨道中且带有「在轨」的牌会再次触发入轨效果，并各提供 1 层潮汐。其他牌仅留在轨道中不会提供潮汐。','When do Enter Orbit and In Orbit trigger?','Pay the specified cost to trigger Enter Orbit. At the end of your turn, each card still in Orbit with the In Orbit keyword repeats its entry effect and grants 1 Tide. Other cards do not grant Tide just for being in Orbit.'],
 ['layla','睡眠时受到伤害会怎样？','受到伤害后进入清醒。清醒时压力达到 5 点会进入焦虑。失去所有压力后从焦虑回到清醒。','What wakes Layla up?','Taking damage wakes her. At 5 Pressure while awake, she becomes anxious. Losing all Pressure while anxious returns her to the awake state.'],
 ['layla','飞星会用掉哪颗晚星？','飞星激发最左侧的 1 颗晚星，攻击指定目标，同时触发这颗晚星的被动格挡。','Which Night Star is used first?','Shooting Star evokes the leftmost Night Star, attacks the chosen target and triggers its passive Block.'],
 ['sandrone','法洁欧满血时，维修还有用吗？','有。维修溢出的回复会转化为等量活力。如果法洁欧尚未出现，维修会直接召唤它。','Is Maintenance useful at full HP?','Yes. Excess healing becomes an equal amount of Vigor. If Fagio is absent, Maintenance summons it.'],
