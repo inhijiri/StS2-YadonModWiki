@@ -58,6 +58,8 @@ function cost(x,u){
 function drawHeader(){
  document.documentElement.lang=en?'en':'zh-CN'
  $('#lang').textContent=en?'中文':'EN'
+ const tl=$('#tiers-link')
+ if(tl){tl.href=h&&h!=='common'?`./tiers.html?hero=${h}`:'./tiers.html';tl.querySelector('span').textContent=tr('从夯到拉','Tier List')}
  q.placeholder=tr('搜索卡牌、遗物、效果或问答','Search cards, effects, relics or Q&A')
  q.setAttribute('aria-label',q.placeholder)
  $('#headline').innerHTML=`<div><small>SLAY THE SPIRE II &nbsp; / &nbsp; MOD ARCHIVE</small><h1>${tr('角色模组图鉴','Character Compendium')}</h1></div><button id="all" aria-pressed="${!h}">✧ &nbsp;${tr('全部角色','All characters')}</button>`
