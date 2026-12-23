@@ -11,8 +11,7 @@
   --b2:#552440;
   --body:#251b2b;
   --gain:#79ff9d;
-  --board-s:0.285;
-  --pile-s:0.53;
+  --empty-height:clamp(62px,8vh,86px);
   --gap:6px;
 }
 
@@ -129,7 +128,7 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 #board section{
   display:flex;
   background:#24242d;
-  min-height:calc(364px * var(--board-s) + 12px);
+  min-height:var(--empty-height);
 }
 #board section:nth-child(even){background:#202028}
 .tag{
@@ -168,15 +167,15 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 }
 .slot:empty:before{
   content:"";
-  width:calc(260px * var(--board-s));
-  height:calc(364px * var(--board-s) - 4px);
+  width:calc(var(--empty-height) * .62);
+  height:calc(var(--empty-height) - 12px);
   border:1px dashed #484652;
   border-radius:6px;
 }
 .slot:empty:after{
   content:'+';
   position:absolute;
-  left:calc(10px + 130px * var(--board-s));
+  left:calc(10px + var(--empty-height) * .31);
   font:20px Arial,sans-serif;
   color:#595663;
   transform:translateX(-50%);
@@ -208,21 +207,24 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
   --rarity-color:#e0abff;
 }
 
-/* Interactive Card Slot Button (wraps scaled canonical 260x364 Game Card) */
+/* Text stays at reading size while artwork follows the available width. */
+.slot,#pile{align-items:stretch;min-width:0}
 .card{
-  --s:var(--board-s);
+  --text:15px;
+  --title:16px;
   position:relative;
+  align-items:stretch;
   background:none;
   border:none;
-  border-radius:7px;
+  border-radius:10px;
   padding:0;
   cursor:grab;
   user-select:none;
   touch-action:none;
-  width:calc(260px * var(--s));
-  height:calc(364px * var(--s));
   flex:none;
-  display:block;
+  width:clamp(158px,12vw,188px);
+  min-width:0;
+  white-space:normal;
   text-align:center;
 }
 .card:hover,.card:focus-visible{outline:2px solid var(--gold);outline-offset:1px;z-index:2;color:inherit}
@@ -230,14 +232,7 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .dragging{opacity:.22}
 .target{outline:2px solid var(--gold);outline-offset:-2px;background:#42373b!important}
 
-.card > .game-card{
-  position:absolute;
-  top:0;
-  left:0;
-  transform:scale(var(--s));
-  transform-origin:top left;
-  pointer-events:none;
-}
+.card > .game-card{pointer-events:none}
 
 /* Bottom Pool (flows naturally with page scroll — no trapped inner scrollbox) */
 #pool{
@@ -270,12 +265,11 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
   align-content:flex-start;
   gap:12px;
   padding:14px;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(198px,1fr));
 }
-#pile .card{
-  --s:var(--pile-s);
-  touch-action:pan-y;
-}
-
+#pile .card{width:100%;--text:16px;--title:18px;touch-action:pan-y}
+#pile .empty{grid-column:1/-1}
 footer{
   font-size:12px;
   color:#b6b1bc;
@@ -288,83 +282,54 @@ footer{
 #status{color:var(--gold);white-space:nowrap}
 .empty{color:#b7b2bd;margin:18px auto;font-size:13px}
 
-/* ============================================================
-   Canonical 260x364 StS2 Game Card (used everywhere: board, pile,
-   drag ghost, hover peek, and click modal — 100% consistent!)
-   ============================================================ */
 .game-card{
   position:relative;
-  width:260px;
-  height:364px;
+  display:flex;
+  width:100%;
+  min-width:0;
   user-select:none;
   text-align:center;
   font-family:var(--font);
-  flex-shrink:0;
 }
-.gc-shell{
-  width:100%;
-  height:100%;
-  background:#141019;
-  border-radius:16px;
-  padding:5px;
-  display:flex;
-  box-shadow:0 8px 20px #0009;
-}
-.gc-rim{
-  width:100%;
-  height:100%;
-  background:var(--rim-grad);
-  border-radius:12px;
-  padding:3.5px;
-  display:flex;
-}
+.gc-shell,.gc-rim,.gc-body{display:flex;width:100%;min-width:0}
+.gc-shell{background:#141019;border-radius:13px;padding:3px;box-shadow:0 5px 12px #0008}
+.gc-rim{background:var(--rim-grad);border-radius:10px;padding:3px}
 .gc-body{
-  width:100%;
-  height:100%;
   background:var(--body);
-  border-radius:9px;
-  display:flex;
+  border-radius:8px;
   flex-direction:column;
   overflow:hidden;
-  padding:5px 5.5px 7px;
+  padding:4px 4px 6px;
 }
 .gc-banner{
-  height:42px;
-  border-radius:6px 9px 9px 6px;
+  min-height:36px;
+  border-radius:6px;
   background:linear-gradient(180deg,var(--b1),var(--b2));
-  border:1.5px solid var(--rim-solid);
+  border:1px solid var(--rim-solid);
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:0 10px 0 52px;
-  flex-shrink:0;
+  padding:4px 4px 4px 36px;
   margin-bottom:3px;
 }
 .gc-title{
   font-weight:700;
-  font-size:18px;
+  font-size:var(--title,22px);
   color:#fff8ea;
-  line-height:1.1;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  text-shadow:
-    -1.6px -1.6px 0 #1b121e,1.6px -1.6px 0 #1b121e,
-    -1.6px  1.6px 0 #1b121e,1.6px  1.6px 0 #1b121e,
-     0     -1.7px 0 #1b121e,0      1.7px 0 #1b121e,
-    -1.7px  0     0 #1b121e,1.7px  0     0 #1b121e,
-     0      2px   3px #000a;
+  line-height:1.2;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-shadow:0 1px 3px #130916,0 0 3px #130916;
 }
-.gc-title.sm{font-size:15px}
-.gc-title.xs{font-size:13px}
+.gc-title.sm,.gc-title.xs{font-size:calc(var(--title,22px) - 1px)}
 .gc-title.gain{color:var(--gain)}
 
 .gc-orb{
   position:absolute;
   top:-5px;
   left:-5px;
-  width:62px;
-  height:62px;
+  width:50px;
+  height:50px;
   z-index:5;
   display:grid;
   place-items:center;
@@ -377,7 +342,7 @@ footer{
   display:grid;
   place-items:center;
   font-weight:900;
-  font-size:28px;
+  font-size:23px;
   color:#fffbe8;
   text-shadow:
     -2px -2px 0 #1c131e,2px -2px 0 #1c131e,
@@ -392,8 +357,8 @@ footer{
 /* Card Art Frame — distinct clip shapes per card type! */
 .gc-art{
   position:relative;
-  width:232px;
-  height:158px;
+  width:100%;
+  aspect-ratio:232/158;
   align-self:center;
   flex-shrink:0;
 }
@@ -405,7 +370,7 @@ footer{
   background:#110f17;
 }
 .gc-art.t-Attack img{
-  clip-path:polygon(2px 2px,230px 2px,230px 120px,116px 155px,2px 120px);
+  clip-path:polygon(1% 1%,99% 1%,99% 76%,50% 98%,1% 76%);
 }
 .gc-art.t-Skill img,
 .gc-art.t-Status img,
@@ -413,7 +378,7 @@ footer{
   clip-path:inset(2px round 3px 3px 12px 12px);
 }
 .gc-art.t-Power img{
-  clip-path:path('M 9.25,2 H 222.75 A 114,114 0 1 1 9.25,2 Z');
+  clip-path:ellipse(49.14% 72.15% at 50% 26.8%);
 }
 .gc-art-stroke{
   position:absolute;
@@ -429,8 +394,8 @@ footer{
   margin-top:-15px;
   position:relative;
   z-index:3;
-  min-width:104px;
-  padding:3px 14px;
+  min-width:44%;
+  padding:2px 10px;
   border-radius:999px;
   border:2px solid #18121d;
   background:var(--pill-grad);
@@ -446,7 +411,7 @@ footer{
 .gc-multi-pill{
   position:absolute;
   top:58px;
-  right:16px;
+  right:12px;
   z-index:4;
   background:#0f2638eb;
   border:1.5px solid #76dafa;
@@ -465,9 +430,9 @@ footer{
   display:flex;
   justify-content:center;
   align-items:center;
-  padding:5px 10px 2px;
+  padding:6px 3px;
   color:#f6f2fa;
-  font-size:13.5px;
+  font-size:var(--text,18px);
   line-height:1.42;
   overflow:hidden;
 }
@@ -477,9 +442,6 @@ footer{
   white-space:pre-line;
   overflow-wrap:break-word;
 }
-.gc-desc.md{font-size:12.2px;line-height:1.35}
-.gc-desc.sm{font-size:11px;line-height:1.28}
-.gc-desc.xs{font-size:9.8px;line-height:1.22}
 .gc-gold{color:#f3c96b;font-weight:700}
 .gc-gain,.gc-gain *{color:var(--gain)!important;font-weight:700}
 .gc-removed{display:block;margin-top:3px;font-size:.88em;color:var(--gain)}
@@ -535,7 +497,8 @@ footer{
   box-shadow:0 2px 8px #0007;
 }
 .game-card.is-ancient .gc-art-spacer{
-  height:142px;
+  aspect-ratio:232/142;
+  width:100%;
   flex-shrink:0;
 }
 .game-card.is-ancient .gc-type{
@@ -556,9 +519,10 @@ footer{
 
 /* Floating Hover Peek & Drag Ghost */
 #peek,#ghost{position:fixed;z-index:20;pointer-events:none}
-#peek{filter:drop-shadow(0 10px 22px #000c)}
+#peek{width:min(310px,94vw);filter:drop-shadow(0 10px 22px #000c)}
 #ghost{transform:translate(-50%,-45%) rotate(4deg);filter:drop-shadow(0 8px 14px #000a)}
-#ghost .card{--s:0.36;pointer-events:none}
+#ghost .card{width:135px;pointer-events:none}
+#ghost .gc-desc,#ghost .gc-foot{display:none}
 
 /* Click Modal */
 dialog{
@@ -571,20 +535,7 @@ dialog{
   max-width:min(96vw,430px);
 }
 dialog::backdrop{background:#0b0910cc;backdrop-filter:blur(3px)}
-.modal-card-wrap{
-  --ms:1.12;
-  width:calc(260px * var(--ms));
-  height:calc(364px * var(--ms));
-  margin:0 auto;
-  position:relative;
-}
-.modal-card-wrap > .game-card{
-  position:absolute;
-  top:0;
-  left:0;
-  transform:scale(var(--ms));
-  transform-origin:top left;
-}
+.modal-card-wrap{width:min(310px,80vw);margin:0 auto}
 dialog .flex{justify-content:center;flex-wrap:wrap;margin:11px auto 0}
 dialog button,dialog a.modal-link{
   padding:8px 12px;
@@ -623,7 +574,7 @@ dialog .modal-up[aria-pressed="true"]{border-color:var(--gain);color:var(--gain)
   .top input{width:125px}
   .tabs{gap:2px}
   footer{padding:5px 8px;font-size:11px}
-  .modal-card-wrap{--ms:0.96}
+  #pile{grid-template-columns:repeat(auto-fill,minmax(182px,1fr))}
 }
 @media(max-width:640px){
   header{gap:5px}
@@ -641,8 +592,50 @@ dialog .modal-up[aria-pressed="true"]{border-color:var(--gain);color:var(--gain)
   .tag{width:62px;font-size:14px}
   #pile{padding:6px;gap:6px}
   #hint{display:none}
-  #board section{min-height:calc(364px * var(--board-s) + 6px)}
+  #board section{min-height:var(--empty-height)}
   .slot{padding:3px}
-  .slot:empty:after{left:calc(3px + 130px * var(--board-s))}
-  .modal-card-wrap{--ms:0.86}
+  .slot:empty:after{left:calc(3px + var(--empty-height) * .31)}
+  #pile{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pile .card{--text:15px;--title:17px}
+  .slot .card{width:calc((100% - var(--gap)) / 2)}
+  .card .gc-foot{gap:5px;font-size:11px}
+  .card .gc-banner{padding-left:28px;min-height:32px}
+  .card .gc-orb{width:42px;height:42px}
+  .card .gc-cost{font-size:20px}
+  .card .gc-desc{padding:5px 1px;text-wrap:pretty}
+  .card .gc-type{font-size:12px;min-width:60px}
+}
+
+@media(min-width:500px) and (max-width:640px){.slot .card{width:calc((100% - 2 * var(--gap)) / 3)}}
+/* Keep controls legible alongside the full-size card text. */
+body{font-size:16px}
+h1{font-size:23px}
+small,.tag b,.tabs em,footer,.empty{font-size:14px}
+.hero-btn,.tools button,.back,.tabs button,.top input,dialog button,dialog a.modal-link,dialog .modal-up{font-size:15px}
+.gc-foot,.gc-multi-pill{font-size:13px}
+.gc-type{font-size:14px}
+#pile .card{--text:17px;--title:19px}
+.slot .card{--text:15px}
+.gc-desc-inner,.gc-title{overflow-wrap:anywhere}
+.gc-desc{min-width:0}
+#peek .gc-desc,.modal-card-wrap .gc-desc{font-size:19px}
+@media(max-width:950px){
+ h1{font-size:20px}
+ .tools button,.hero-btn,.tabs button{font-size:14px}
+ #pile .card{--text:16px;--title:18px}
+}
+@media(max-width:640px){
+ .tabs em{display:none}
+ .tabs button,.hero-btn,.tools button{font-size:14px}
+ .hero-switch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ .hero-btn{flex-direction:column;padding:4px 0;gap:3px}
+ .hero-switch:lang(en){display:flex}
+ .hero-btn img{width:22px;height:22px}
+ .gc-foot{flex-wrap:wrap;row-gap:1px}
+ .slot .card{--text:15px;--title:16px}
+ .card .gc-foot{font-size:12px}
+ .card .gc-type,.card .gc-multi-pill{font-size:13px}
+ .card .gc-multi-pill{top:48px}
+ .modal-card-wrap .gc-desc{font-size:18px}
+ dialog{padding:14px 10px}
 }

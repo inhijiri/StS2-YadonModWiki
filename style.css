@@ -200,3 +200,71 @@ article.cards,article.relics,article.potions{border-color:color-mix(in srgb,var(
 html:has(#grid.cards){overflow-anchor:none}
 #grid.cards article .art{aspect-ratio:1.6;width:100%}
 
+/* Shared reading sizes for the compendium, search results and detail panels. */
+body{font-size:18px}
+#grid.cards .copy p,p,#bio,#tip{font-size:18px;line-height:1.68}
+#detail p,#detail strong{font-size:19px}
+#detail .intro h2{font-size:30px}
+.copy h2{font-size:25px}
+.copy small,small,footer,#filters span,#bio button,.hero em,nav i{font-size:16px}
+#headline small,.hero small{font-size:14px;letter-spacing:1px}
+#lang,#tiers-link,#all,select,#more,#detail button:not(#close),#reset,.badges span,#upgrade{font-size:17px}
+#toolbar nav button{font-size:19px}
+#toolbar nav{gap:clamp(14px,2vw,32px)}
+#tip{width:min(370px,94vw)}
+dialog{max-width:min(94%,820px)}
+.compare div,.intro div{min-width:0;overflow-wrap:anywhere}
+#grid.cards{grid-template-columns:repeat(auto-fill,minmax(242px,1fr))}
+#detail .intro small{font-size:17px}
+@media(max-width:1050px){
+ #toolbar nav i{display:none}
+ header .wrap{gap:12px}
+ #search{min-width:0}
+ #grid.cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:820px){
+ #toolbar nav{gap:0 12px;justify-content:space-between;flex-wrap:wrap}
+ #toolbar nav button,#filters select,#upgrade{font-size:16px}
+ #filters select{width:auto}
+ #filters{flex-wrap:wrap}
+ #filters span{display:none}
+ #tiers-link,#lang{font-size:15px;padding:6px 9px}
+ .brand{letter-spacing:1px}
+}
+@media(max-width:720px){
+ body,#grid.cards .copy p,p,#bio,#tip{font-size:17px}
+ .copy h2{font-size:22px}
+ #detail .intro h2{font-size:24px}
+ #detail p,#detail strong{font-size:18px}
+ #grid.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #headline small{font-size:11px}
+ .hero strong{font-size:clamp(13px,3.7vw,19px)}
+ #toolbar nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0 4px}
+ #toolbar nav button{padding:5px 0}
+ #toolbar nav:has([data-tab=all]){grid-template-columns:repeat(4,1fr)}
+ #toolbar nav button{white-space:normal}
+ #filters select,#upgrade{font-size:15px}
+ #filters select{width:0}
+ #toolbar .controls{gap:4px}
+ .copy small,.badges span,#all,#bio button,footer{font-size:15px}
+ .badges span{padding:3px 5px}
+ #grid article,#grid button,#grid mark{scroll-margin-top:166px}
+}
+@media(max-width:480px){
+ #headline{gap:5px}
+ #tiers-link svg{display:none}
+ #tiers-link,#lang{padding:5px 7px}
+ header .wrap{gap:7px}
+ #filters select{width:auto;min-width:52px}
+ #toolbar:lang(en) #filters select{min-width:80px}
+ #toolbar:lang(en) .controls{flex-wrap:wrap}
+ #toolbar:lang(en) #filters{flex-basis:100%}
+ #toolbar:lang(en) #upgrade{margin:0 0 5px}
+}
+@media(max-width:370px){
+ #grid.cards{grid-template-columns:1fr}
+ #toolbar .controls{flex-wrap:wrap}
+ #filters{flex-basis:100%}
+ .hero strong{font-size:13px}
+ .brand{font-size:15px;letter-spacing:0}
+}

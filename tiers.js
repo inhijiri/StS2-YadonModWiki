@@ -188,20 +188,6 @@ function cardEffectHTML(c, upgraded) {
   return body + removed
 }
 
-function descSizeClass(text) {
-  const len = text.length + (text.match(/\n/g)?.length || 0) * 14
-  if (en) {
-    if (len > 155) return 'xs'
-    if (len > 110) return 'sm'
-    if (len > 70) return 'md'
-    return ''
-  }
-  if (len > 92) return 'xs'
-  if (len > 65) return 'sm'
-  if (len > 42) return 'md'
-  return ''
-}
-
 function titleSizeClass(name) {
   const len = name.length
   if (en) {
@@ -236,7 +222,6 @@ function buildFullCardHTML(c, upgraded, lazy = false) {
   const changed = u && cardChanged(c)
   const costChanged = u && c.c[0] !== c.c[1]
   const rawTitle = c.d[en][0] + (changed ? ' +' : '')
-  const rawText = c.d[en][u ? 2 : 1]
   const typeText = (TYPE_LABELS[c.t] || [c.t, c.t])[en]
   const rMeta = RARITY[c.r] || RARITY.Common
   const noStr = c.no != null ? String(c.no).padStart(3, '0') : ''
@@ -252,7 +237,7 @@ function buildFullCardHTML(c, upgraded, lazy = false) {
       ? `<div class="gc-art-spacer"></div>`
       : `<div class="gc-art t-${c.t}"><img src="${c.a}"${lazy ? ' loading="lazy"' : ''} alt="">${artStrokeSVG(c.t, c.r)}</div>`) +
     `<div class="gc-type">${esc(typeText)}</div>` +
-    `<div class="gc-desc ${descSizeClass(rawText)}"><div class="gc-desc-inner">${cardEffectHTML(c, upgraded)}</div></div>` +
+    `<div class="gc-desc"><div class="gc-desc-inner">${cardEffectHTML(c, upgraded)}</div></div>` +
     `<div class="gc-foot"><span>${esc(en ? rMeta.en : rMeta.zh)}</span>${c.multi ? `<span>${tr('联机', 'Co-op')}</span>` : ''}${noStr ? `<span>${noStr}</span>` : ''}</div>` +
     `</div></div></div></div>`
 }
@@ -271,22 +256,6 @@ function buildMiniCard(c) {
   b.onclick = () => { if (!drag) openModal(c.id) }
   return b
 }
-
-function syncCardScales() {
-  const w = innerWidth
-  const h = innerHeight
-  const boardH = w <= 640 ? Math.max(76, Math.min(92, h * 0.095))
-    : w <= 950 ? Math.max(82, Math.min(100, h * 0.105))
-      : Math.max(92, Math.min(118, h * 0.11))
-  const pileH = w <= 640 ? 156
-    : w <= 950 ? 182
-      : Math.max(196, Math.min(232, w * 0.145))
-  const root = document.documentElement.style
-  root.setProperty('--board-s', (boardH / 364).toFixed(4))
-  root.setProperty('--pile-s', (pileH / 364).toFixed(4))
-}
-syncCardScales()
-window.addEventListener('resize', syncCardScales)
 
 function applyTheme() {
   const hero = currentHero()
@@ -578,8 +547,8 @@ document.onpointerover = e => {
     if (!c) return
     peek.innerHTML = buildFullCardHTML(c, showUp)
     peek.hidden = false
-    const pw = 262
-    const ph = 366
+    const pw = peek.offsetWidth
+    const ph = peek.offsetHeight
     const left = cx + pw + 24 > innerWidth ? Math.max(8, cx - pw - 16) : cx + 18
     const top = Math.max(8, Math.min(innerHeight - ph - 8, cy - ph / 2))
     peek.style.left = left + 'px'
@@ -967,7 +936,7 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
   g.stroke()
 
   // Title text
-  let tSize = 15.5
+  let tSize = 19
   const maxTitleW = bw - 48
   while (tSize > 9.5) {
     g.font = `700 ${tSize}px "Yadon Sans","Microsoft YaHei",sans-serif`
@@ -989,7 +958,7 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
   const ax = ix
   const ay = by + bh + 2
   const aw = iw
-  const ah = Math.round(h * 0.425)
+  const ah = Math.round(h * 0.38)
   if (!isAncient) {
     g.save()
     traceArtShape(g, c.t, ax, ay, aw, ah)
@@ -1034,7 +1003,7 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
   g.lineWidth = 2
   g.strokeStyle = '#18121d'
   g.stroke()
-  g.font = '700 11.5px "Yadon Sans","Microsoft YaHei",sans-serif'
+  g.font = '700 14px "Yadon Sans","Microsoft YaHei",sans-serif'
   g.fillStyle = '#19141f'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
@@ -1046,7 +1015,7 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
   const descAvailH = footY - 10 - descTop
   const descMaxW = iw - 12
   const runs = tokenizeRuns(c, upgraded)
-  let fSize = en ? 11.2 : 12.2
+  let fSize = en ? 15 : 16
   let lines = []
   while (fSize >= 7.8) {
     lines = layoutRichLines(g, runs, descMaxW, fSize)
@@ -1079,7 +1048,7 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
   const footParts = [en ? rMeta.en : rMeta.zh]
   if (c.multi) footParts.push(tr('联机', 'Co-op'))
   if (noStr) footParts.push(noStr)
-  g.font = '700 10.5px "Yadon Sans","Microsoft YaHei",sans-serif'
+  g.font = '700 13px "Yadon Sans","Microsoft YaHei",sans-serif'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
   if (isAncient) {
@@ -1110,8 +1079,8 @@ el('share').onclick = async () => {
     const hero = currentHero()
     const theme = THEMES[hero.id] || THEMES.columbina
     const tierLabels = TIER_NAMES[en]
-    const w = 200
-    const h = 280
+    const w = 230
+    const h = 342
     const gap = 12
     const padX = 14
     const padY = 12

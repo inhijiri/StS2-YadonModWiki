@@ -62,13 +62,14 @@ function drawHeader(){
  if(tl){tl.href=h&&h!=='common'?`./tiers.html?hero=${h}`:'./tiers.html';tl.querySelector('span').textContent=tr('从夯到拉','Tier List')}
  q.placeholder=tr('搜索卡牌、遗物、药水、效果或问答','Search cards, relics, potions, effects or Q&A')
  q.setAttribute('aria-label',q.placeholder)
+ if(compact.matches)q.placeholder=tr('搜索图鉴和问答','Search the Wiki')
  $('#headline').innerHTML=`<div><small>SLAY THE SPIRE II &nbsp; / &nbsp; MOD ARCHIVE</small><h1>${tr('角色模组图鉴','Character Compendium')}</h1></div><button id="all" aria-pressed="${!h}">✧ &nbsp;${tr('全部角色','All characters')}</button>`
  $('#heroes').innerHTML=heroes.map(y=>`<button class="hero ${y.id}" data-h="${y.id}" aria-pressed="${y.id===h}"><img alt="" src="${y.pic}"><span><small>${y.name[1]}</small><strong>${y.name[0]}</strong><em>${entries.filter(x=>x.h===y.id&&x.k==='cards').length} ${tr('张卡牌','cards')}</em></span></button>`).join('')
  $('#bio').innerHTML=h&&h!=='common'?'<strong>♥ '+hero(h).hp+'　·　v'+hero(h).version+'</strong>　'+esc(hero(h).bio[en])+'<div>'+tr('起始牌组　','Starting deck　')+entries.filter(x=>x.h===h&&x.start).map(x=>'<button data-open="'+x.id+'">'+esc(data(x)[0])+' × '+x.start+'</button>').join('')+'</div>':''
  $('footer').textContent=tr('◇ 表示随局面变化或暂未解析的数值。图鉴展示基础效果，实际结算以游戏为准。','◇ marks variable or unresolved values. Effects are shown before combat modifiers. Check the game for final results.')
 }
 function select(key,name,values){
- if(matchMedia('(max-width:520px)').matches)name=name.replace(/^全部|^All /,'')
+ if(compact.matches)name=({t:tr('类型','Type'),c:tr('费用','Cost'),r:tr('稀有度','Rarity')})[key]
  return `<select aria-label="${name}" data-field="${key}"><option value="">${name}</option>${values.map(v=>`<option value="${v}" ${filters[key]===v?'selected':''}>${esc(translate(v))}</option>`).join('')}</select>`
 }
 function render(){
@@ -176,6 +177,8 @@ function hint(e){
  tip.style.top=(r.bottom+tip.offsetHeight+12<innerHeight?r.bottom+7:r.top-tip.offsetHeight-7)+'px'
 }
 document.onmouseover=hint;document.onfocusin=hint;document.onscroll=()=>$('#tip').hidden=true
+const compact=matchMedia('(max-width:560px)')
+compact.addEventListener('change',()=>{drawHeader();render()})
 definitions();drawHeader();render();detail()
 
 
