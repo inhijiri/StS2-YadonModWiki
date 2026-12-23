@@ -396,8 +396,12 @@ footer{
   line-height:1.25;
   box-shadow:0 2px 5px #0006;
 }
-.t-Attack + .gc-type{margin-top:-13px}
-.t-Power + .gc-type{margin-top:-14px}
+.gc-art + .gc-type{
+  margin-top:-17px;
+  min-width:26%;
+  padding-inline:7px;
+  border-radius:4px;
+}
 
 .gc-multi-pill{
   position:absolute;

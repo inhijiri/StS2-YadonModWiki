@@ -202,10 +202,12 @@ function titleSizeClass(name) {
 
 // The HTML image mask, SVG rim and PNG export share the same artwork coordinates.
 const ART_FRAMES = {
-  Attack: 'M2 2 H230 V120 L116 155 L2 120 Z',
-  Skill: 'M2 5 Q2 2 5 2 H227 Q230 2 230 5 V144 Q230 156 218 156 H14 Q2 156 2 144 Z',
-  Power: 'M2 5 Q2 2 5 2 H227 Q230 2 230 5 V92 A64 64 0 0 1 166 156 H66 A64 64 0 0 1 2 92 Z'
+  Attack: 'M6 6 H226 V123 L136 152 H96 L6 123 Z',
+  Skill: 'M6 6 H226 V152 H6 Z',
+  Power: 'M6 6 H226 V90 A62 62 0 0 1 164 152 H68 A62 62 0 0 1 6 90 Z'
 }
+const ART_STROKE = 9
+const ART_OUTLINE = 11.5
 const artType = type => Object.hasOwn(ART_FRAMES, type) ? type : 'Skill'
 const artDefs = document.querySelector('#art-defs')
 for (const [type, path] of Object.entries(ART_FRAMES)) {
@@ -218,8 +220,8 @@ function artStrokeSVG(type, rarity) {
   const grad = `url(#rim-${RARITY[rarity] ? rarity : 'Common'})`
   const path = ART_FRAMES[artType(type)]
   return `<svg class="gc-art-stroke" viewBox="0 0 232 158" preserveAspectRatio="none" aria-hidden="true">` +
-    `<path d="${path}" fill="none" stroke="#140f19" stroke-width="5.2" stroke-linejoin="round"/>` +
-    `<path d="${path}" fill="none" stroke="${grad}" stroke-width="2.8" stroke-linejoin="round"/>` +
+    `<path d="${path}" fill="none" stroke="#140f19" stroke-width="${ART_OUTLINE}" stroke-linejoin="miter"/>` +
+    `<path d="${path}" fill="none" stroke="${grad}" stroke-width="${ART_STROKE}" stroke-linejoin="miter"/>` +
     `</svg>`
 }
 
@@ -947,11 +949,11 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
     g.fillRect(ix, ay, iw, ah)
     drawCoverImage(g, artImg, ix, ay, iw, ah)
     g.restore()
-    g.lineWidth = 5.2 * scale
-    g.lineJoin = 'round'
+    g.lineWidth = ART_OUTLINE * scale
+    g.lineJoin = 'miter'
     g.strokeStyle = '#140f19'
     g.stroke(outline)
-    g.lineWidth = 2.8 * scale
+    g.lineWidth = ART_STROKE * scale
     g.strokeStyle = rimGrad
     g.stroke(outline)
   }
@@ -968,21 +970,21 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
   g.fillStyle = costChanged ? '#79ff9d' : '#fffbe8'
   g.fillText(String(c.c[u]), -3 + orbSize / 2, -2 + orbSize / 2)
 
-  // Type pill
-  const pw = Math.round(w * 0.4)
+  // Keep the type plate wide enough for translated names.
+  g.font = '700 14px "Yadon Sans","Microsoft YaHei",sans-serif'
+  const pw = isAncient ? Math.round(w * 0.4) : Math.max(w * 0.26, g.measureText(typeText).width + 16)
   const ph = 21
   const px = (w - pw) / 2
-  const py = ay + ah - ph / 2
+  const py = ay + ah - ph / 2 - (isAncient ? 0 : 5)
   const pGrad = g.createLinearGradient(0, py, 0, py + ph)
   pGrad.addColorStop(0, rMeta.pill[0])
   pGrad.addColorStop(1, rMeta.pill[1])
-  roundRectPath(g, px, py, pw, ph, ph / 2)
+  roundRectPath(g, px, py, pw, ph, isAncient ? ph / 2 : 3)
   g.fillStyle = pGrad
   g.fill()
   g.lineWidth = 2
   g.strokeStyle = '#18121d'
   g.stroke()
-  g.font = '700 14px "Yadon Sans","Microsoft YaHei",sans-serif'
   g.fillStyle = '#19141f'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
