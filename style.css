@@ -1,5 +1,5 @@
-@font-face{font-family:"Yadon Sans";src:url("fonts/Regular.woff?v=tiers-20261223") format("woff");font-weight:400;font-display:swap}
-@font-face{font-family:"Yadon Sans";src:url("fonts/Bold.woff?v=tiers-20261223") format("woff");font-weight:700;font-display:swap}*{box-sizing:border-box}
+@font-face{font-family:"Yadon Sans";src:url("fonts/Regular.woff?v=potions-20261223") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Yadon Sans";src:url("fonts/Bold.woff?v=potions-20261223") format("woff");font-weight:700;font-display:swap}*{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#efd092;--line:#34394a;--muted:#a4acbe;--paper:#1a1f2e;--font:"Yadon Sans","Source Han Sans SC","Microsoft YaHei",sans-serif}
 body{margin:0;background:radial-gradient(ellipse at 62% 0,#20283f66,transparent 650px),#10131e;color:#f5f0e6;font:15px/1.6 var(--font);min-height:100vh}
 .wrap{width:min(92%,1340px);margin:auto}
@@ -120,7 +120,7 @@ mark:hover,mark:focus-visible{color:#fff2bb;text-underline-offset:4px}
 .Token,.Event{--rim:#8de5cf}
 .Shop{--rim:#ffb1da}
 .Curse{--rim:#d8abff}
-article.cards,article.relics{border-color:color-mix(in srgb,var(--rim) 55%,#202639);border-top:4px solid var(--rim)}
+article.cards,article.relics,article.potions{border-color:color-mix(in srgb,var(--rim) 55%,#202639);border-top:4px solid var(--rim)}
 .cards .art{border-bottom:2px solid var(--rim)}
 .badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
 .badges span{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-weight:700;font-size:15px;line-height:1.45;border-radius:5px;padding:3px 10px;white-space:nowrap}
@@ -143,7 +143,7 @@ article.cards,article.relics{border-color:color-mix(in srgb,var(--rim) 55%,#2026
 #grid.rows .copy{min-width:0}
 #grid.rows .cards .art{border:0}
 #detail .badges{margin-top:10px}
-#detail .intro.relics img{object-fit:contain}
+#detail .intro.relics img,#detail .intro.potions img{object-fit:contain}
 #tip{color:#fff;background:#182034}
 @media(max-width:720px){
  .badges{gap:4px}

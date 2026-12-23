@@ -2,8 +2,8 @@ const $=s=>document.querySelector(s), q=$('#q'), modal=$('dialog')
 let en=Number(localStorage.getItem('yadon-lang')==='1'),h='',tab='cards',up=false,filters={},limit=40
 const tr=(zh,eng)=>en?eng:zh, esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const common={id:'common',name:['原版','Base game']},hero=id=>id==='common'?common:heroes.find(x=>x.id===id),label=x=>hero(x.h).name[en],data=x=>x.d[en]
-const tabs={cards:'卡牌图鉴',relics:'遗物',terms:'关键词',powers:'能力与状态',qa:'常见问题',all:'全部结果'}
-const english={cards:'Cards',relics:'Relics',terms:'Keywords',powers:'Powers',qa:'Q&A',all:'All results'}
+const tabs={cards:'卡牌图鉴',relics:'遗物',potions:'药水',terms:'关键词',powers:'能力与状态',qa:'常见问题',all:'全部结果'}
+const english={cards:'Cards',relics:'Relics',potions:'Potions',terms:'Keywords',powers:'Powers',qa:'Q&A',all:'All results'}
 const types={Attack:'攻击',Skill:'技能',Power:'能力',Status:'状态',Curse:'诅咒',Basic:'基础',Common:'普通',Uncommon:'罕见',Rare:'稀有',Ancient:'先古',Token:'衍生',Starter:'初始',Shop:'商店',Event:'事件'}
 const translate=t=>tr(types[t]||t,t)
 qa.forEach(([h,z,a,e,b],i)=>entries.push({h,id:h+'-qa-'+i,k:'qa',d:[[z,a,''],[e,b,'']],c:[]}))
@@ -48,7 +48,7 @@ function effect(x,u){
  return changes+deleted.map(t=>`<span class="removed gain">${tr('已移除','Removed')}　<del>${esc(t.replace(/^[。.\s]+/,''))}</del></span>`).join('')
 }
 function badges(x){
- if(!['cards','relics'].includes(x.k))return ''
+ if(!['cards','relics','potions'].includes(x.k))return ''
  const paths={Attack:'M4 20 18 6M13 5l7-2-2 7L9 18l-4-4 8-9ZM3 12l9 9',Skill:'M12 2 21 6v5q0 6-9 11-9-5-9-11V6Z M12 7v10',Power:'M13 2 4 14h7l-1 8 10-13h-8Z',Status:'M4 12h16M12 4v16',Curse:'M5 5l14 14M5 19 19 5'}
  return `<div class="badges">${x.t&&x.k==='cards'?`<span class="type ${x.t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[x.t]}"/></svg>${translate(x.t)}</span>`:''}<span class="rarity ${x.r}">${translate(x.r)}</span></div>`
 }
@@ -60,7 +60,7 @@ function drawHeader(){
  $('#lang').textContent=en?'中文':'EN'
  const tl=$('#tiers-link')
  if(tl){tl.href=h&&h!=='common'?`./tiers.html?hero=${h}`:'./tiers.html';tl.querySelector('span').textContent=tr('从夯到拉','Tier List')}
- q.placeholder=tr('搜索卡牌、遗物、效果或问答','Search cards, effects, relics or Q&A')
+ q.placeholder=tr('搜索卡牌、遗物、药水、效果或问答','Search cards, relics, potions, effects or Q&A')
  q.setAttribute('aria-label',q.placeholder)
  $('#headline').innerHTML=`<div><small>SLAY THE SPIRE II &nbsp; / &nbsp; MOD ARCHIVE</small><h1>${tr('角色模组图鉴','Character Compendium')}</h1></div><button id="all" aria-pressed="${!h}">✧ &nbsp;${tr('全部角色','All characters')}</button>`
  $('#heroes').innerHTML=heroes.map(y=>`<button class="hero ${y.id}" data-h="${y.id}" aria-pressed="${y.id===h}"><img alt="" src="${y.pic}"><span><small>${y.name[1]}</small><strong>${y.name[0]}</strong><em>${entries.filter(x=>x.h===y.id&&x.k==='cards').length} ${tr('张卡牌','cards')}</em></span></button>`).join('')
@@ -76,9 +76,9 @@ function render(){
  let list=entries.filter(x=>(!h||x.h===h||x.h==="common")&&words.every(w=>x.search.includes(w)))
  $('nav').innerHTML=Object.keys(tabs).filter(k=>k!=='all'||searching).sort((a,b)=>Number(b==='all')-Number(a==='all')).map(k=>`<button data-tab="${k}" aria-pressed="${k===tab}">${(en?english:tabs)[k]} <i>${k==='all'?list.length:list.filter(x=>x.group===k).length}</i></button>`).join('')
  if(tab!=='all')list=list.filter(x=>x.group===tab)
- const cards=tab==='cards',relic=tab==='relics'
+ const cards=tab==='cards',relic=tab==='relics',potion=tab==='potions'
  const options=cards?select('t',tr('全部类型','All types'),['Attack','Skill','Power','Status','Curse'])+select('c',tr('全部费用','All costs'),['0','1','2','3+','X','—']):''
- const rarity=cards||relic?select('r',tr('全部稀有度','All rarities'),cards?['Basic','Common','Uncommon','Rare','Ancient','Token','Curse']:['Starter','Common','Uncommon','Rare','Ancient','Shop','Event']):''
+ const rarity=cards||relic||potion?select('r',tr('全部稀有度','All rarities'),cards?['Basic','Common','Uncommon','Rare','Ancient','Token','Curse']:relic?['Starter','Common','Uncommon','Rare','Ancient','Shop','Event']:['Common','Uncommon','Rare']):''
  for(const [k,v] of Object.entries(filters))if(v)list=list.filter(x=>k==='c'?(v==='3+'?Number(x.c[+up])>=3:x.c[+up]===v):x[k]===v)
  const widget=$('#upgrade')
  widget.hidden=!cards
