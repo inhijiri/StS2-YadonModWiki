@@ -4,38 +4,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>从夯到拉 · Yadon Mod Wiki</title>
 <link id="favicon" rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="tiers.css?v=art-clip-2">
+<link rel="stylesheet" href="tiers.css?v=classic-1">
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs id="art-defs">
-    <linearGradient id="rim-Common" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#eef4fa"/><stop offset="50%" stop-color="#9aa7b8"/><stop offset="100%" stop-color="#d5dfe7"/>
-    </linearGradient>
-    <linearGradient id="rim-Uncommon" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#b6f3ff"/><stop offset="50%" stop-color="#49a6cf"/><stop offset="100%" stop-color="#8be4ff"/>
-    </linearGradient>
-    <linearGradient id="rim-Rare" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#fff0ac"/><stop offset="50%" stop-color="#c79538"/><stop offset="100%" stop-color="#ffe088"/>
-    </linearGradient>
-    <linearGradient id="rim-Ancient" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f8d6ff"/><stop offset="38%" stop-color="#a76cd9"/><stop offset="68%" stop-color="#b9e7ff"/><stop offset="100%" stop-color="#e2b4ff"/>
-    </linearGradient>
-  </defs>
-</svg>
 <main>
+<div id="fixed-top">
   <header>
-    <div class="head-left">
+    <div class="flex">
       <a class="back" id="back" href="./index.html" title="返回图鉴">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        <span>图鉴</span>
+        <img id="hero-icon" alt="">
       </a>
-      <img id="hero-icon" alt="">
       <div class="title-wrap">
-        <h1 id="title"></h1>
+        <h1 id="title" tabindex="0" role="button" aria-haspopup="true"></h1>
         <small id="count"></small>
       </div>
     </div>
-    <div class="hero-switch" id="hero-switch" role="tablist" aria-label="角色切换"></div>
+    <div class="hero-switch" id="hero-switch" popover="auto" role="tablist" aria-label="角色切换"></div>
     <div class="tools">
       <button id="multi" aria-pressed="false" type="button"><b class="dot" aria-hidden="true"></b><span></span></button>
       <button id="upgrade" aria-pressed="false" type="button"><b class="dot" aria-hidden="true"></b><span></span></button>
@@ -57,7 +40,6 @@
 
   <div id="board"></div>
 
-  <div id="pool">
     <div class="top">
       <nav class="tabs"></nav>
       <div class="flex pool-right">
@@ -65,6 +47,8 @@
         <input id="query" type="search" autocomplete="off" placeholder="搜索牌名或编号">
       </div>
     </div>
+</div>
+  <div id="pool">
     <div id="pile"></div>
     <footer>
       <span id="hint"></span>
@@ -78,6 +62,6 @@
 <dialog id="info"></dialog>
 
 <script src="data.js?v=potions-20261223"></script>
-<script src="tiers.js?v=art-clip-2"></script>
+<script src="tiers.js?v=classic-1"></script>
 </body>
 </html>

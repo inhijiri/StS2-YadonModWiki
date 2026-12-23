@@ -167,40 +167,6 @@ function cardChanged(c) {
   return c.d[en][1] !== c.d[en][2] || c.c[0] !== c.c[1]
 }
 
-function fmtGoldText(c, str) {
-  const re = termRegexByHero[c.h]?.[en]
-  const highlightNums = s => esc(s).replace(/\d+(?:\.\d+)?%?/g, '<span class="gc-gold">$&</span>')
-  if (!re) return highlightNums(str)
-  return str.split(re).map((part, i) => (
-    i % 2 ? `<span class="gc-gold">${esc(part)}</span>` : highlightNums(part)
-  )).join('')
-}
-
-function cardEffectHTML(c, upgraded) {
-  if (!upgraded || !c.diff) return fmtGoldText(c, c.d[en][1])
-  const [pieces, deleted] = c.diff[en]
-  const body = pieces.map(([gain, val]) => (
-    gain ? `<span class="gc-gain">${fmtGoldText(c, val)}</span>` : fmtGoldText(c, val)
-  )).join('')
-  const removed = deleted.map(t => (
-    `<span class="gc-removed">${tr('已移除', 'Removed')} <del>${esc(t.replace(/^[。.\s]+/, ''))}</del></span>`
-  )).join('')
-  return body + removed
-}
-
-function titleSizeClass(name) {
-  const len = name.length
-  if (en) {
-    if (len > 20) return 'xs'
-    if (len > 13) return 'sm'
-    return ''
-  }
-  if (len > 8) return 'xs'
-  if (len > 6) return 'sm'
-  return ''
-}
-
-// The HTML image mask, SVG rim and PNG export share the same artwork coordinates.
 const ART_FRAMES = {
   Attack: 'M6 6 H226 V123 L136 152 H96 L6 123 Z',
   Skill: 'M6 6 H226 V152 H6 Z',
@@ -209,46 +175,29 @@ const ART_FRAMES = {
 const ART_STROKE = 9
 const ART_OUTLINE = 11.5
 const artType = type => Object.hasOwn(ART_FRAMES, type) ? type : 'Skill'
-const artDefs = document.querySelector('#art-defs')
-for (const [type, path] of Object.entries(ART_FRAMES)) {
-  artDefs.insertAdjacentHTML('beforeend',
-    `<clipPath id="art-${type}" clipPathUnits="objectBoundingBox">` +
-    `<path transform="scale(${1 / 232} ${1 / 158})" d="${path}"/></clipPath>`)
-}
-
-function artStrokeSVG(type, rarity) {
-  const grad = `url(#rim-${RARITY[rarity] ? rarity : 'Common'})`
-  const path = ART_FRAMES[artType(type)]
-  return `<svg class="gc-art-stroke" viewBox="0 0 232 158" preserveAspectRatio="none" aria-hidden="true">` +
-    `<path d="${path}" fill="none" stroke="#140f19" stroke-width="${ART_OUTLINE}" stroke-linejoin="miter"/>` +
-    `<path d="${path}" fill="none" stroke="${grad}" stroke-width="${ART_STROKE}" stroke-linejoin="miter"/>` +
-    `</svg>`
-}
-
-function buildFullCardHTML(c, upgraded, lazy = false) {
-  const hero = heroes.find(h => h.id === c.h)
-  const u = +upgraded
-  const changed = u && cardChanged(c)
-  const costChanged = u && c.c[0] !== c.c[1]
-  const rawTitle = c.d[en][0] + (changed ? ' +' : '')
-  const typeText = (TYPE_LABELS[c.t] || [c.t, c.t])[en]
-  const rMeta = RARITY[c.r] || RARITY.Common
-  const noStr = c.no != null ? String(c.no).padStart(3, '0') : ''
-  const isAncient = c.r === 'Ancient'
-
-  return `<div class="game-card r-${c.r}${isAncient ? ' is-ancient' : ''}">` +
-    `<div class="gc-orb"><img src="${hero.orb}" alt=""><span class="gc-cost${costChanged ? ' gain' : ''}">${esc(c.c[u])}</span></div>` +
-    (c.multi ? `<span class="gc-multi-pill">${tr('联机', 'Co-op')}</span>` : '') +
-    `<div class="gc-shell"><div class="gc-rim"><div class="gc-body">` +
-    (isAncient ? `<img class="gc-fullart" src="${c.a}"${lazy ? ' loading="lazy"' : ''} alt=""><div class="gc-scrim"></div>` : '') +
-    `<div class="gc-banner"><span class="gc-title ${titleSizeClass(rawTitle)}${changed ? ' gain' : ''}">${esc(rawTitle)}</span></div>` +
-    (isAncient
-      ? `<div class="gc-art-spacer"></div>`
-      : `<div class="gc-art t-${c.t}"><img style="clip-path:url(#art-${artType(c.t)})" src="${c.a}"${lazy ? ' loading="lazy"' : ''} alt="">${artStrokeSVG(c.t, c.r)}</div>`) +
-    `<div class="gc-type">${esc(typeText)}</div>` +
-    `<div class="gc-desc"><div class="gc-desc-inner">${cardEffectHTML(c, upgraded)}</div></div>` +
-    `<div class="gc-foot"><span>${esc(en ? rMeta.en : rMeta.zh)}</span>${c.multi ? `<span>${tr('联机', 'Co-op')}</span>` : ''}${noStr ? `<span>${noStr}</span>` : ''}</div>` +
-    `</div></div></div></div>`
+// Render one 5:7 face per card and reuse it across ranking changes.
+const faces = new Map()
+const fontsReady = Promise.all([400, 700].map(weight =>
+  document.fonts.load(weight + ' 16px "Yadon Sans"').catch(() => [])
+))
+function cardFace(c, upgraded, reuse = false) {
+  const key = [c.id, en, upgraded].join(':')
+  if (reuse && faces.has(key)) return faces.get(key)
+  const canvas = document.createElement('canvas')
+  canvas.width = 400
+  canvas.height = 560
+  canvas.setAttribute('role', 'img')
+  canvas.setAttribute('aria-label', c.d[en][0] + ' ' + c.d[en][1 + Number(upgraded)])
+  const hero = currentHero()
+  const lang = en
+  Promise.all([loadImage(c.a), loadImage(hero.orb), fontsReady]).then(([art, orb]) => {
+    if (lang !== en) return
+    const g = canvas.getContext('2d')
+    g.scale(400 / 230, 400 / 230)
+    drawCanvasCard(g, c, 0, 0, 230, 322, art, orb, THEMES[hero.id], upgraded)
+  })
+  if (reuse) faces.set(key, canvas)
+  return canvas
 }
 
 function buildMiniCard(c) {
@@ -261,7 +210,7 @@ function buildMiniCard(c) {
   b.dataset.id = c.id
   b.dataset.name = name
   b.setAttribute('aria-label', name)
-  b.innerHTML = buildFullCardHTML(c, showUp, true)
+  b.append(cardFace(c, showUp, true))
   b.onclick = () => { if (!drag) openModal(c.id) }
   return b
 }
@@ -272,9 +221,6 @@ function applyTheme() {
   const root = document.documentElement.style
   root.setProperty('--glow', theme.glow)
   root.setProperty('--gold', theme.gold)
-  root.setProperty('--b1', theme.b1)
-  root.setProperty('--b2', theme.b2)
-  root.setProperty('--body', theme.body)
   document.documentElement.lang = en ? 'en' : 'zh-CN'
   document.title = `${hero.name[en]} · ${tr('从夯到拉', 'Tier List')} · Yadon Mod Wiki`
   if (hero.icon) {
@@ -286,7 +232,6 @@ function applyTheme() {
 }
 
 function renderChrome() {
-  el('back').querySelector('span').textContent = tr('图鉴', 'Wiki')
   el('back').title = tr('返回图鉴主页', 'Back to Wiki')
   el('back').href = './index.html'
 
@@ -326,11 +271,8 @@ function render() {
   peek.hidden = true
   clearTimeout(hoverTimer)
 
-  // Keep viewport anchored cleanly if user is scrolled down into the card pool
-  const poolEl = el('pool')
-  const anchorPool = window.scrollY > 40 && poolEl.getBoundingClientRect().top < innerHeight * 0.6
-  const prevPoolTop = anchorPool ? poolEl.getBoundingClientRect().top : 0
-
+  const offsets = [...board.querySelectorAll('.slot')].map(slot => slot.scrollLeft)
+  if (faces.size > 105) faces.clear()
   const visList = visibleCards()
   const visSet = new Set(visList.map(c => c.id))
   const visRows = rows.map(r => r.filter(id => visSet.has(id)))
@@ -384,10 +326,31 @@ function render() {
     pile.innerHTML = `<div class="empty">${esc(msg)}</div>`
   }
 
-  if (anchorPool) {
-    const delta = poolEl.getBoundingClientRect().top - prevPoolTop
-    if (Math.abs(delta) > 1) window.scrollBy(0, delta)
-  }
+  board.querySelectorAll('.slot').forEach((slot, i) => {
+    const controls = [-1, 1].map(dir => {
+      const b = document.createElement('button')
+      b.className = 'pager'
+      b.textContent = dir < 0 ? '‹' : '›'
+      b.hidden = true
+      b.onclick = () => slot.scrollBy({left: dir * slot.clientWidth * .85, behavior: 'smooth'})
+      slot.insertAdjacentElement(dir < 0 ? 'beforebegin' : 'afterend', b)
+      return b
+    })
+    const sync = () => {
+      const extra = slot.scrollWidth - slot.clientWidth
+      controls[0].disabled = slot.scrollLeft < 1
+      controls[1].disabled = slot.scrollLeft >= extra - 1
+    }
+    slot.onscroll = sync
+    slot.refresh = () => {
+      const width = slot.parentElement.clientWidth - slot.parentElement.firstChild.offsetWidth
+      for (const b of controls) b.hidden = slot.scrollWidth <= width + 1
+      sync()
+    }
+    slot.refresh()
+    slot.scrollLeft = offsets[i] || 0
+    sync()
+  })
 
   el('count').textContent = tr(
     `已排 ${usedVis.size} / ${visList.length}  ·  剩余 ${unranked.length} 张`,
@@ -426,7 +389,15 @@ function move(id, targetTier, beforeId) {
     query.value = ''
   }
   update(next)
-  if (targetTier < 0) {
+  if (targetTier >= 0) {
+    const slot = board.children[targetTier].querySelector('.slot')
+    const card = slot.querySelector('[data-id="' + CSS.escape(id) + '"]')
+    if (card) {
+      if (card.offsetLeft < slot.scrollLeft) slot.scrollLeft = card.offsetLeft
+      else if (card.offsetLeft + card.offsetWidth > slot.scrollLeft + slot.clientWidth)
+        slot.scrollLeft = card.offsetLeft + card.offsetWidth - slot.clientWidth
+    }
+  } else {
     pile.querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' })
   }
 }
@@ -438,6 +409,7 @@ function switchHero(nextId) {
   rows = loadRows(heroId)
   tab = 0
   query.value = ''
+  faces.clear()
   window.scrollTo(0, 0)
   try { localStorage.setItem('yadon-tiers-hero', heroId) } catch {}
   const url = new URL(location.href)
@@ -455,7 +427,7 @@ function renderModal() {
   const hasUpgradeDiff = cardChanged(c)
 
   info.innerHTML =
-    `<div class="modal-card-wrap">${buildFullCardHTML(c, modalUp)}</div>` +
+    `<div class="modal-card-wrap"></div>` +
     `<div class="flex">` +
       `<button type="button" class="modal-up" id="m-up" aria-pressed="${modalUp}" ${hasUpgradeDiff ? '' : 'disabled'}>` +
       `${modalUp ? tr('当前：升级后 +', 'Viewing: Upgraded +') : tr('查看升级效果 +', 'Preview Upgraded +')}</button>` +
@@ -463,10 +435,10 @@ function renderModal() {
     `<div class="flex" id="m-tiers"></div>` +
     `<div class="flex">` +
       `<button type="button" id="m-back" ${curTier < 0 ? 'disabled' : ''}>${tr('放回牌堆', 'Return to pile')}</button>` +
-      `<a class="modal-link" href="./index.html#${encodeURIComponent(c.id)}" target="_blank" rel="noopener">${tr('Wiki 详情 ↗', 'Wiki Detail ↗')}</a>` +
       `<button type="button" id="m-close">${tr('关闭', 'Close')}</button>` +
     `</div>`
 
+  info.querySelector('.modal-card-wrap').append(cardFace(c, modalUp))
   const tierBox = el('m-tiers')
   tierLabels.forEach((label, i) => {
     const b = document.createElement('button')
@@ -499,9 +471,9 @@ info.onclose = () => { modalCardId = null }
 // Controls & Delegation
 document.addEventListener('click', e => {
   const hb = e.target.closest('.hero-btn')
-  if (hb) { switchHero(hb.dataset.hero); return }
+  if (hb) { el('hero-switch').hidePopover(); switchHero(hb.dataset.hero); return }
   const tb = e.target.closest('[data-gtab]')
-  if (tb) { tab = +tb.dataset.gtab; query.value = ''; render(); return }
+  if (tb) { tab = +tb.dataset.gtab; query.value = ''; window.scrollTo(0,0); render(); return }
 })
 
 el('multi').onclick = () => {
@@ -511,11 +483,13 @@ el('multi').onclick = () => {
 }
 
 el('upgrade').onclick = () => {
+  faces.clear()
   showUp = !showUp
   render()
 }
 
 el('lang').onclick = () => {
+  faces.clear()
   en = 1 - en
   try { localStorage.setItem('yadon-lang', String(en)) } catch {}
   render()
@@ -533,7 +507,7 @@ el('reset').onclick = () => {
   }
 }
 
-query.oninput = () => render()
+query.oninput = () => { window.scrollTo(0,0); render() }
 
 document.onkeydown = e => {
   if (e.key === 'Escape') cancelDrag()
@@ -554,7 +528,7 @@ document.onpointerover = e => {
     if (!b.matches(':hover') || drag || info.open) return
     const c = cardById.get(b.dataset.id)
     if (!c) return
-    peek.innerHTML = buildFullCardHTML(c, showUp)
+    peek.replaceChildren(cardFace(c, showUp))
     peek.hidden = false
     const pw = peek.offsetWidth
     const ph = peek.offsetHeight
@@ -593,13 +567,11 @@ function hitTest(x, y) {
 function panBoard() {
   if (!drag?.active) return
   const y = drag.y
-  const edge = 72
-  let d = 0
-  if (y < edge) d = -Math.ceil(((edge - y) / edge) * 18)
-  else if (y > innerHeight - edge) d = Math.ceil(((y - (innerHeight - edge)) / edge) * 18)
-  if (d) {
-    window.scrollBy(0, d)
-    hitTest(drag.x, y)
+  const slot = document.elementFromPoint(drag.x, y)?.closest('section')?.querySelector('.slot')
+  if (slot) {
+    const r = slot.getBoundingClientRect()
+    const dx = drag.x < r.left + 24 ? -7 : drag.x > r.right - 24 ? 7 : 0
+    if (dx) { slot.scrollLeft += dx; hitTest(drag.x, y) }
   }
   scrolling = requestAnimationFrame(panBoard)
 }
@@ -630,9 +602,7 @@ document.onpointermove = e => {
     if (Math.hypot(x - drag.x, y - drag.y) < 6) return
     drag.active = true
     drag.b.classList.add('dragging')
-    const clone = drag.b.cloneNode(true)
-    clone.classList.remove('dragging')
-    ghost.replaceChildren(clone)
+    ghost.replaceChildren(cardFace(cardById.get(drag.id), showUp))
     ghost.hidden = false
     panBoard()
   }
@@ -774,6 +744,9 @@ function tokenizeRuns(c, upgraded) {
   const runs = []
   if (upgraded && c.diff) {
     for (const [gain, val] of c.diff[en][0]) pushWithGold(runs, val, gain)
+    for (const removed of c.diff[en][1]) {
+      runs.push({text: '\n' + tr('已移除 ', 'Removed ') + removed, color:'#ffb6b6'})
+    }
   } else {
     pushWithGold(runs, c.d[en][1], false)
   }
@@ -901,7 +874,7 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
   const bx = ix
   const by = pInner + 4
   const bw = iw
-  const bh = Math.round(h * 0.118)
+  const bh = Math.round(h * 0.105)
   const bGrad = g.createLinearGradient(0, by, 0, by + bh)
   bGrad.addColorStop(0, theme.b1)
   bGrad.addColorStop(1, theme.b2)
@@ -931,12 +904,12 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
   g.lineWidth = 3.2
   g.lineJoin = 'round'
   g.strokeStyle = '#1b121e'
-  g.strokeText(titleText, titleCx, titleCy)
+  g.strokeText(titleText, titleCx, titleCy, maxTitleW)
   g.fillStyle = changed ? '#79ff9d' : '#fff8ea'
-  g.fillText(titleText, titleCx, titleCy)
+  g.fillText(titleText, titleCx, titleCy, maxTitleW)
 
   // Card art (boxed type-specific clip for standard cards; full-bleed already drawn for Ancient)
-  const ay = by + bh + 2
+  const ay = by + bh
   const ah = isAncient ? Math.round(h * 0.38) : iw * 158 / 232
   if (!isAncient) {
     const path = ART_FRAMES[artType(c.t)]
@@ -972,14 +945,14 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
 
   // Keep the type plate wide enough for translated names.
   g.font = '700 14px "Yadon Sans","Microsoft YaHei",sans-serif'
-  const pw = isAncient ? Math.round(w * 0.4) : Math.max(w * 0.26, g.measureText(typeText).width + 16)
-  const ph = 21
+  const pw = Math.round(w * 0.4)
+  const ph = 25
   const px = (w - pw) / 2
   const py = ay + ah - ph / 2 - (isAncient ? 0 : 5)
   const pGrad = g.createLinearGradient(0, py, 0, py + ph)
   pGrad.addColorStop(0, rMeta.pill[0])
   pGrad.addColorStop(1, rMeta.pill[1])
-  roundRectPath(g, px, py, pw, ph, isAncient ? ph / 2 : 3)
+  roundRectPath(g, px, py, pw, ph, ph / 2)
   g.fillStyle = pGrad
   g.fill()
   g.lineWidth = 2
@@ -992,13 +965,13 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
 
   // Description text (auto-fit)
   const descTop = py + ph + 5
-  const footY = h - pInner - 11
+  const footY = h - pInner - 14
   const descAvailH = footY - 10 - descTop
   const descMaxW = iw - 12
   const runs = tokenizeRuns(c, upgraded)
   let fSize = en ? 15 : 16
   let lines = []
-  while (fSize >= 7.8) {
+  while (fSize > 3) {
     lines = layoutRichLines(g, runs, descMaxW, fSize)
     if (lines.length * (fSize * 1.34) <= descAvailH) break
     fSize -= 0.6
@@ -1009,7 +982,7 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
   g.textAlign = 'left'
   g.textBaseline = 'middle'
   for (const ln of lines) {
-    if (ly > footY - 8) break
+
     let lx = (w - ln.width) / 2
     for (const item of ln.items) {
       g.font = `${item.bold ? '700 ' : ''}${fSize}px "Yadon Sans","Microsoft YaHei",sans-serif`
@@ -1060,55 +1033,26 @@ el('share').onclick = async () => {
     const hero = currentHero()
     const theme = THEMES[hero.id] || THEMES.columbina
     const tierLabels = TIER_NAMES[en]
-    const w = 230
-    const h = 342
-    const gap = 12
-    const padX = 14
-    const padY = 12
-    const tagW = 176
-    const headerH = 98
-    const cols = Math.min(10, Math.max(6, ...state.map(a => a.length)))
-    const rowHeights = state.map(a => Math.max(1, Math.ceil(a.length / cols)) * (h + gap) - gap + padY * 2)
-
+    const w = 180, h = 252, gap = 10
+    const padX = 12, padY = 8, tagW = 170, headerH = 100
+    const cols = Math.min(12, Math.max(6, ...state.map(a => a.length)))
+    const rowHeights = state.map(a => Math.max(1, Math.ceil(a.length / cols)) * (h + gap) + 6)
     const cv = document.createElement('canvas')
-    cv.width = tagW + padX * 2 + cols * w + (cols - 1) * gap
-    cv.height = headerH + rowHeights.reduce((a, b) => a + b + 4, 0) + 8
+    cv.width = 190 + cols * (w + gap)
+    cv.height = headerH + rowHeights.reduce((a, b) => a + b + 4, 0)
     const g = cv.getContext('2d')
-
-    // Preload images
-    const [iconImg, orbImg, ...cardImgs] = await Promise.all([
-      loadImage(hero.icon),
+    const [orbImg, ...cardImgs] = await Promise.all([
       loadImage(hero.orb),
       ...state.flat().map(id => loadImage(cardById.get(id)?.a))
     ])
     const artById = new Map()
     state.flat().forEach((id, i) => artById.set(id, cardImgs[i]))
-
-    // Background
-    g.fillStyle = '#17161e'
+    g.fillStyle = '#191820'
     g.fillRect(0, 0, cv.width, cv.height)
-    const glow = g.createRadialGradient(140, 0, 20, 140, 0, 520)
-    glow.addColorStop(0, theme.glow)
-    glow.addColorStop(1, 'transparent')
-    g.fillStyle = glow
-    g.fillRect(0, 0, cv.width, headerH + 140)
-
-    // Header bar
-    let hx = 28
-    if (iconImg) {
-      g.imageSmoothingEnabled = false
-      g.drawImage(iconImg, hx, 19, 60, 60)
-      g.imageSmoothingEnabled = true
-      hx += 74
-    }
     g.textBaseline = 'middle'
-    g.textAlign = 'left'
-    g.font = '700 40px "Yadon Sans","Microsoft YaHei",sans-serif'
-    g.fillStyle = '#fcf6ef'
-    g.fillText(hero.name[en], hx, 50)
-    const nameW = g.measureText(hero.name[en]).width
-    g.fillStyle = theme.gold
-    g.fillText('  ' + tr('从夯到拉', 'Tier List'), hx + nameW, 50)
+    g.font = '700 42px "Yadon Sans","Microsoft YaHei",sans-serif'
+    g.fillStyle = '#ffdfaf'
+    g.fillText(hero.name[en] + '    ' + tr('从夯到拉', 'Tier List'), 32, 50)
 
     const badges = []
     if (showMulti) badges.push(tr('含联机牌', 'Co-op'))
@@ -1116,15 +1060,15 @@ el('share').onclick = async () => {
     const rightText = tr(`已排 ${totalRanked} / ${visList.length}`, `Ranked ${totalRanked} / ${visList.length}`) +
       (badges.length ? '  ·  ' + badges.join(' · ') : '')
     g.textAlign = 'right'
-    g.font = '700 24px "Yadon Sans","Microsoft YaHei",sans-serif'
-    g.fillStyle = '#d5ccd6'
-    g.fillText(rightText, cv.width - 28, 52)
+    g.font = '400 28px "Yadon Sans","Microsoft YaHei",sans-serif'
+    g.fillStyle = '#ffdfaf'
+    g.fillText(rightText, cv.width - 32, 52)
 
     // Tiers
     let y = headerH
     for (let i = 0; i < 5; i++) {
       const rh = rowHeights[i]
-      g.fillStyle = i % 2 ? '#202028' : '#282833'
+      g.fillStyle = i % 2 ? '#202028' : '#292933'
       g.fillRect(0, y, cv.width, rh)
       g.fillStyle = TIER_COLORS[i]
       g.fillRect(0, y, tagW, rh)
@@ -1132,17 +1076,18 @@ el('share').onclick = async () => {
       g.fillStyle = '#221a22'
       g.textAlign = 'center'
       g.textBaseline = 'middle'
-      g.font = '700 42px "Yadon Sans","Microsoft YaHei",sans-serif'
-      g.fillText(tierLabels[i], tagW / 2, y + rh / 2 - 12)
-      g.font = '700 18px "Yadon Sans","Microsoft YaHei",sans-serif'
-      g.fillStyle = '#221a22b0'
-      g.fillText(String(state[i].length), tagW / 2, y + rh / 2 + 28)
+      g.font = '700 44px "Yadon Sans","Microsoft YaHei",sans-serif'
+      g.fillText(tierLabels[i], tagW / 2, y + rh / 2, tagW - 8)
 
       state[i].forEach((id, j) => {
         const c = cardById.get(id)
         const cx = tagW + padX + (j % cols) * (w + gap)
         const cy = y + padY + Math.floor(j / cols) * (h + gap)
-        drawCanvasCard(g, c, cx, cy, w, h, artById.get(id), orbImg, theme, showUp)
+        g.save()
+        g.translate(cx, cy)
+        g.scale(w / 230, h / 322)
+        drawCanvasCard(g, c, 0, 0, 230, 322, artById.get(id), orbImg, theme, showUp)
+        g.restore()
       })
       y += rh + 4
     }
@@ -1172,4 +1117,25 @@ el('share').onclick = async () => {
   }
 }
 
+
+const title = el('title')
+title.onclick = () => {
+  const menu = el('hero-switch')
+  const r = title.getBoundingClientRect()
+  menu.style.left = r.left + 'px'
+  menu.style.top = r.bottom + 'px'
+  menu.togglePopover()
+}
+title.onkeydown = e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); title.click() }
+}
+const resize = new ResizeObserver(() => {
+  const style = document.documentElement.style
+  style.setProperty('--head', $('header').offsetHeight + $('.top').offsetHeight + 'px')
+  style.setProperty('--frozen', el('fixed-top').offsetHeight + 'px')
+  board.querySelectorAll('.slot').forEach(slot => slot.refresh())
+})
+resize.observe(el('fixed-top'))
+resize.observe($('header'))
+resize.observe($('.top'))
 render()
