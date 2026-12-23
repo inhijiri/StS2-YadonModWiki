@@ -200,19 +200,26 @@ function titleSizeClass(name) {
   return ''
 }
 
+// The HTML image mask, SVG rim and PNG export share the same artwork coordinates.
+const ART_FRAMES = {
+  Attack: 'M2 2 H230 V120 L116 155 L2 120 Z',
+  Skill: 'M2 5 Q2 2 5 2 H227 Q230 2 230 5 V144 Q230 156 218 156 H14 Q2 156 2 144 Z',
+  Power: 'M2 5 Q2 2 5 2 H227 Q230 2 230 5 V92 A64 64 0 0 1 166 156 H66 A64 64 0 0 1 2 92 Z'
+}
+const artType = type => Object.hasOwn(ART_FRAMES, type) ? type : 'Skill'
+const artDefs = document.querySelector('#art-defs')
+for (const [type, path] of Object.entries(ART_FRAMES)) {
+  artDefs.insertAdjacentHTML('beforeend',
+    `<clipPath id="art-${type}" clipPathUnits="objectBoundingBox">` +
+    `<path transform="scale(${1 / 232} ${1 / 158})" d="${path}"/></clipPath>`)
+}
+
 function artStrokeSVG(type, rarity) {
   const grad = `url(#rim-${RARITY[rarity] ? rarity : 'Common'})`
-  let shape
-  if (type === 'Attack') {
-    shape = '<polygon points="2,2 230,2 230,120 116,155 2,120"'
-  } else if (type === 'Power') {
-    shape = '<path d="M 9.25,2 H 222.75 A 114,114 0 1 1 9.25,2 Z"'
-  } else {
-    shape = '<path d="M 2,5 Q 2,2 5,2 H 227 Q 230,2 230,5 V 144 Q 230,156 218,156 H 14 Q 2,156 2,144 Z"'
-  }
-  return `<svg class="gc-art-stroke" viewBox="0 0 232 158" aria-hidden="true">` +
-    `${shape} fill="none" stroke="#140f19" stroke-width="5.2" stroke-linejoin="round"/>` +
-    `${shape} fill="none" stroke="${grad}" stroke-width="2.8" stroke-linejoin="round"/>` +
+  const path = ART_FRAMES[artType(type)]
+  return `<svg class="gc-art-stroke" viewBox="0 0 232 158" preserveAspectRatio="none" aria-hidden="true">` +
+    `<path d="${path}" fill="none" stroke="#140f19" stroke-width="5.2" stroke-linejoin="round"/>` +
+    `<path d="${path}" fill="none" stroke="${grad}" stroke-width="2.8" stroke-linejoin="round"/>` +
     `</svg>`
 }
 
@@ -235,7 +242,7 @@ function buildFullCardHTML(c, upgraded, lazy = false) {
     `<div class="gc-banner"><span class="gc-title ${titleSizeClass(rawTitle)}${changed ? ' gain' : ''}">${esc(rawTitle)}</span></div>` +
     (isAncient
       ? `<div class="gc-art-spacer"></div>`
-      : `<div class="gc-art t-${c.t}"><img src="${c.a}"${lazy ? ' loading="lazy"' : ''} alt="">${artStrokeSVG(c.t, c.r)}</div>`) +
+      : `<div class="gc-art t-${c.t}"><img style="clip-path:url(#art-${artType(c.t)})" src="${c.a}"${lazy ? ' loading="lazy"' : ''} alt="">${artStrokeSVG(c.t, c.r)}</div>`) +
     `<div class="gc-type">${esc(typeText)}</div>` +
     `<div class="gc-desc"><div class="gc-desc-inner">${cardEffectHTML(c, upgraded)}</div></div>` +
     `<div class="gc-foot"><span>${esc(en ? rMeta.en : rMeta.zh)}</span>${c.multi ? `<span>${tr('联机', 'Co-op')}</span>` : ''}${noStr ? `<span>${noStr}</span>` : ''}</div>` +
@@ -825,34 +832,6 @@ function layoutRichLines(g, runs, maxWidth, fontSize) {
   return lines
 }
 
-function traceArtShape(g, type, x, y, w, h) {
-  if (type === 'Attack') {
-    const midY = y + h * 0.76
-    g.beginPath()
-    g.moveTo(x, y)
-    g.lineTo(x + w, y)
-    g.lineTo(x + w, midY)
-    g.lineTo(x + w / 2, y + h)
-    g.lineTo(x, midY)
-    g.closePath()
-  } else if (type === 'Power') {
-    // True wide circle matching StS Power frame: diameter ~full width, clipped cleanly along top edge
-    const r = w * 0.496
-    const cx = x + w / 2
-    const cy = y + h - r
-    const dy = y - cy
-    const ang = Math.asin(Math.max(-0.99, Math.min(0.99, dy / r)))
-    const dx = Math.sqrt(Math.max(0, r * r - dy * dy))
-    g.beginPath()
-    g.moveTo(cx - dx, y)
-    g.lineTo(cx + dx, y)
-    g.arc(cx, cy, r, ang, Math.PI - ang, false)
-    g.closePath()
-  } else {
-    roundRectPath(g, x, y, w, h, [3, 3, 10, 10])
-  }
-}
-
 function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
   const rMeta = RARITY[c.r] || RARITY.Common
   const u = +upgraded
@@ -955,26 +934,26 @@ function drawCanvasCard(g, c, x, y, w, h, artImg, orbImg, theme, upgraded) {
   g.fillText(titleText, titleCx, titleCy)
 
   // Card art (boxed type-specific clip for standard cards; full-bleed already drawn for Ancient)
-  const ax = ix
   const ay = by + bh + 2
-  const aw = iw
-  const ah = Math.round(h * 0.38)
+  const ah = isAncient ? Math.round(h * 0.38) : iw * 158 / 232
   if (!isAncient) {
+    const path = ART_FRAMES[artType(c.t)]
+    const scale = iw / 232
+    const outline = new Path2D()
+    outline.addPath(new Path2D(path), new DOMMatrix([scale, 0, 0, scale, ix, ay]))
     g.save()
-    traceArtShape(g, c.t, ax, ay, aw, ah)
-    g.clip()
+    g.clip(outline)
     g.fillStyle = '#12101a'
-    g.fillRect(ax, ay, aw, ah)
-    drawCoverImage(g, artImg, ax, ay, aw, ah)
+    g.fillRect(ix, ay, iw, ah)
+    drawCoverImage(g, artImg, ix, ay, iw, ah)
     g.restore()
-    traceArtShape(g, c.t, ax, ay, aw, ah)
-    g.lineWidth = 3.8
+    g.lineWidth = 5.2 * scale
     g.lineJoin = 'round'
     g.strokeStyle = '#140f19'
-    g.stroke()
-    g.lineWidth = 2.1
+    g.stroke(outline)
+    g.lineWidth = 2.8 * scale
     g.strokeStyle = rimGrad
-    g.stroke()
+    g.stroke(outline)
   }
 
   // Energy orb (overlapping top-left)
