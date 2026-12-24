@@ -35,11 +35,11 @@ function definitions(){
   x.re=new RegExp(en?'(?<![a-zA-Z])('+pattern+')(?![a-zA-Z])':'('+pattern+')','g')
  }
 }
-function fmt(x,str){
+function fmt(x,str,interactive=true){
  return str.split(x.re).map((s,i)=>{
-  if(!(i%2))return esc(s).replace(/\d+(?:\.\d+)?%?/g,'<b class="number">$&</b>')
+  if(!(i%2))return !interactive?esc(s):esc(s).replace(/\d+(?:\.\d+)?%?/g,'<b class="number">$&</b>')
   const t=x.map.get(s)
-  return t&&t!==x?`<mark tabindex="0" role="link" data-def="${t.id}">${esc(s)}</mark>`:`<span class="gold">${esc(s)}</span>`
+  return interactive&&t&&t!==x?`<mark tabindex="0" role="link" data-def="${t.id}">${esc(s)}</mark>`:`<span class="gold">${esc(s)}</span>`
  }).join('')
 }
 function effect(x,u){
@@ -172,12 +172,14 @@ function hint(e){
  const m=e.target.closest('mark'),tip=$('#tip')
  if(!m){tip.hidden=true;return}
  ;(modal.open?modal:document.body).append(tip)
- const d=data(entries.find(x=>x.id===m.dataset.def)),r=m.getBoundingClientRect()
- tip.textContent=d[0]+'\n'+d[1];tip.hidden=false
+ const entry=entries.find(x=>x.id===m.dataset.def),r=m.getBoundingClientRect()
+ const [title,description]=data(entry)
+ tip.innerHTML=esc(title)+'\n'+fmt(entry,description,false)
+ tip.hidden=false
  tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-10,r.left))+'px'
  tip.style.top=(r.bottom+tip.offsetHeight+12<innerHeight?r.bottom+7:r.top-tip.offsetHeight-7)+'px'
 }
-document.onmouseover=hint;document.onfocusin=hint;document.onscroll=()=>$('#tip').hidden=true
+document.onmouseover=hint;document.addEventListener('focusin',hint);document.onscroll=()=>$('#tip').hidden=true
 const compact=matchMedia('(max-width:560px)')
 compact.addEventListener('change',()=>{drawHeader();render()})
 definitions();drawHeader();render();detail()
