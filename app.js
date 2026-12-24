@@ -29,7 +29,8 @@ function definitions(){
    map.set(word,match)
   }
   if(x.h!=='common')map.set('⚡',termMap.common.get(en?'Energy':'能量'))
-  const pattern=Array.from(map.keys()).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')
+  // 放入轨道 and 进入轨道 refer to 轨道, not the 入轨 trigger.
+  const pattern=Array.from(map.keys()).sort((a,b)=>b.length-a.length).map(s=>s==='入轨'?'入轨(?!道)':s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')
   x.map=map
   x.re=new RegExp(en?'(?<![a-zA-Z])('+pattern+')(?![a-zA-Z])':'('+pattern+')','g')
  }

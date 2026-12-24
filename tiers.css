@@ -1,5 +1,5 @@
-@font-face{font-family:"Yadon Sans";src:url("fonts/Regular.woff?v=tiers-20261223") format("woff");font-weight:400;font-display:swap}
-@font-face{font-family:"Yadon Sans";src:url("fonts/Bold.woff?v=tiers-20261223") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Yadon Sans";src:url("fonts/Regular.woff?v=columbina-061") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Yadon Sans";src:url("fonts/Bold.woff?v=columbina-061") format("woff");font-weight:700;font-display:swap}
 *{box-sizing:border-box}
 body{margin:0;color:#fcf6ef;background:radial-gradient(ellipse at 8% 0%,var(--glow) 0,transparent 45%),#131318;font:14px "Yadon Sans","Microsoft YaHei",sans-serif;--h:clamp(64px,9.35vh,118px);--gap:5px}
 

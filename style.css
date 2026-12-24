@@ -1,5 +1,5 @@
-@font-face{font-family:"Yadon Sans";src:url("fonts/Regular.woff?v=potions-20261223") format("woff");font-weight:400;font-display:swap}
-@font-face{font-family:"Yadon Sans";src:url("fonts/Bold.woff?v=potions-20261223") format("woff");font-weight:700;font-display:swap}*{box-sizing:border-box}
+@font-face{font-family:"Yadon Sans";src:url("fonts/Regular.woff?v=columbina-061") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Yadon Sans";src:url("fonts/Bold.woff?v=columbina-061") format("woff");font-weight:700;font-display:swap}*{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#efd092;--line:#34394a;--muted:#a4acbe;--paper:#1a1f2e;--font:"Yadon Sans","Source Han Sans SC","Microsoft YaHei",sans-serif}
 body{margin:0;background:radial-gradient(ellipse at 62% 0,#20283f66,transparent 650px),#10131e;color:#f5f0e6;font:15px/1.6 var(--font);min-height:100vh}
 .wrap{width:min(92%,1340px);margin:auto}

@@ -94,7 +94,8 @@ function buildHighlighters() {
       }
       const list = Array.from(words)
         .sort((a, b) => b.length - a.length)
-        .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        // In 放入轨道 and 进入轨道 the 入 belongs to the verb.
+        .map(s => s === '入轨' ? '入轨(?!道)' : s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
       regs[lang] = list.length
         ? new RegExp(lang ? '(?<![a-zA-Z])(' + list.join('|') + ')(?![a-zA-Z])' : '(' + list.join('|') + ')', 'g')
         : null
